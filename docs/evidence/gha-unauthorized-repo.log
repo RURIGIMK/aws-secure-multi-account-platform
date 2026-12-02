@@ -1,0 +1,56 @@
+﻿2026-12-02T16:00:08.6964929Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {19740117-2fd2-44fe-89fc-48aa77cb7053}
+Region: westus3
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261122.9.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'aws-actions/configure-aws-credentials@v4' (SHA:7474bc4690e29a8392af63c5b98e7449536d5c3a)
+Complete job name: try-to-deploy-from-unauthorized-repo
+##[group]Run aws-actions/configure-aws-credentials@v4
+with:
+  role-to-assume: arn:aws:iam::284443068612:role/GitHubActionsDeployRole
+  role-session-name: abuse-attempt
+  aws-region: us-east-1
+  audience: sts.amazonaws.com
+  output-env-credentials: true
+##[endgroup]
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+Assuming role with OIDC
+##[error]Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
+Post job cleanup.
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: aws-actions/configure-aws-credentials@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

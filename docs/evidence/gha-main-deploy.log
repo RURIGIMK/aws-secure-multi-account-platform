@@ -1,0 +1,235 @@
+﻿2026-12-02T16:06:54.2916516Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {e0f2dbb5-745b-4ffc-8aee-f099dca1f2a0}
+Region: northcentralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261122.9.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/github-script@v7' (SHA:f28e40c7f34bde8b3046d885e986cb6290c5673b)
+Download action repository 'aws-actions/configure-aws-credentials@v4' (SHA:7474bc4690e29a8392af63c5b98e7449536d5c3a)
+Complete job name: deploy
+##[group]Run actions/checkout@v4
+with:
+  repository: RURIGIMK/aws-secure-multi-account-platform
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+##[endgroup]
+Syncing repository: RURIGIMK/aws-secure-multi-account-platform
+##[group]Getting Git version info
+Working directory is '/home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/d4b60f71-359b-4dbf-8aba-8a683e829941' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform
+Deleting the contents of '/home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform/.git/
+[command]/usr/bin/git remote add origin https://github.com/RURIGIMK/aws-secure-multi-account-platform
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7871bfd52b622f07b29aeb019c583473a2b8ab64:refs/remotes/origin/main
+From https://github.com/RURIGIMK/aws-secure-multi-account-platform
+ * [new ref]         7871bfd52b622f07b29aeb019c583473a2b8ab64 -> origin/main
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Switched to a new branch 'main'
+branch 'main' set up to track 'origin/main'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+7871bfd52b622f07b29aeb019c583473a2b8ab64
+##[group]Run actions/github-script@v7
+with:
+  script: const t = await core.getIDToken('sts.amazonaws.com');
+const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+core.info(`sub=${c.sub}`); core.info(`aud=${c.aud}`); core.info(`repository=${c.repository} ref=${c.ref}`);
+
+  github-token: ***
+  debug: false
+  user-agent: actions/github-script
+  result-encoding: json
+  retries: 0
+  retry-exempt-status-codes: 400,401,403,404,422
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+##[endgroup]
+sub=repo:RURIGIMK@122110352/aws-secure-multi-account-platform@1480930648:ref:refs/heads/main
+aud=sts.amazonaws.com
+repository=RURIGIMK/aws-secure-multi-account-platform ref=refs/heads/main
+##[group]Run aws-actions/configure-aws-credentials@v4
+with:
+  role-to-assume: arn:aws:iam::284443068612:role/GitHubActionsDeployRole
+  role-session-name: gha-46922521374
+  aws-region: us-east-1
+  role-duration-seconds: 900
+  audience: sts.amazonaws.com
+  output-env-credentials: true
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+##[endgroup]
+Assuming role with OIDC
+Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-46922521374
+##[group]Run aws sts get-caller-identity
+[36;1maws sts get-caller-identity[0m
+shell: /usr/bin/bash -e {0}
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  AWS_SESSION_TOKEN: ***
+##[endgroup]
+{
+    "UserId": "AROAUEORAZDCHJETH3ZH2:gha-46922521374",
+    "Account": "284443068612",
+    "Arn": "arn:aws:sts::284443068612:assumed-role/GitHubActionsDeployRole/gha-46922521374"
+}
+##[group]Run KEY_ARN=$(aws kms describe-key --key-id alias/capstone-platform --query KeyMetadata.Arn --output text)
+[36;1mKEY_ARN=$(aws kms describe-key --key-id alias/capstone-platform --query KeyMetadata.Arn --output text)[0m
+[36;1maws cloudformation deploy \[0m
+[36;1m  --stack-name capstone-ci-artifacts \[0m
+[36;1m  --template-file cloudformation/ci-artifacts-bucket.yaml \[0m
+[36;1m  --parameter-overrides KmsKeyArn=$KEY_ARN \[0m
+[36;1m  --no-fail-on-empty-changeset[0m
+[36;1maws cloudformation describe-stacks --stack-name capstone-ci-artifacts \[0m
+[36;1m  --query 'Stacks[0].[StackName,StackStatus,Outputs[0].OutputValue]' --output table[0m
+shell: /usr/bin/bash -e {0}
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  AWS_SESSION_TOKEN: ***
+##[endgroup]
+
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - capstone-ci-artifacts
+----------------------------------------
+|            DescribeStacks            |
++--------------------------------------+
+|  capstone-ci-artifacts               |
+|  CREATE_COMPLETE                     |
+|  capstone-ci-artifacts-284443068612  |
++--------------------------------------+
+##[group]Run BUCKET=capstone-ci-artifacts-${ACCOUNT_ID}
+[36;1mBUCKET=capstone-ci-artifacts-${ACCOUNT_ID}[0m
+[36;1mecho "build ${GITHUB_SHA} at $(date -u)" > build-info.txt[0m
+[36;1maws s3 cp build-info.txt s3://$BUCKET/builds/${GITHUB_SHA}.txt[0m
+[36;1maws s3api head-object --bucket $BUCKET --key builds/${GITHUB_SHA}.txt \[0m
+[36;1m  --query '{SSE:ServerSideEncryption,KMSKey:SSEKMSKeyId,BucketKey:BucketKeyEnabled}' --output table[0m
+shell: /usr/bin/bash -e {0}
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  AWS_SESSION_TOKEN: ***
+##[endgroup]
+Completed 79 Bytes/79 Bytes (396 Bytes/s) with 1 file(s) remaining
+upload: ./build-info.txt to s3://capstone-ci-artifacts-284443068612/builds/7871bfd52b622f07b29aeb019c583473a2b8ab64.txt
+----------------------------------------------------------------------------------------------
+|                                         HeadObject                                         |
++-----------+--------------------------------------------------------------------------------+
+|  BucketKey|  True                                                                          |
+|  KMSKey   |  arn:aws:kms:us-east-1:284443068612:key/cb4e4e65-352b-45e9-a545-853db2f3ad04   |
+|  SSE      |  aws:kms                                                                       |
++-----------+--------------------------------------------------------------------------------+
+Post job cleanup.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/ae248f41-4964-4d0d-9900-c51c8d3c5b1c' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/github-script@v7, aws-actions/configure-aws-credentials@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

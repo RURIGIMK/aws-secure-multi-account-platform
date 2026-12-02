@@ -1,0 +1,134 @@
+﻿2026-12-02T16:07:46.6380613Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {4d645498-1753-4bb6-ae9d-d0b8f933262d}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'aws-actions/configure-aws-credentials@v4' (SHA:7474bc4690e29a8392af63c5b98e7449536d5c3a)
+Complete job name: governance-proofs
+##[group]Run aws-actions/configure-aws-credentials@v4
+with:
+  role-to-assume: arn:aws:iam::284443068612:role/GitHubActionsDeployRole
+  role-session-name: gha-proofs-46922521374
+  aws-region: us-east-1
+  audience: sts.amazonaws.com
+  output-env-credentials: true
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+##[endgroup]
+Assuming role with OIDC
+Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-proofs-46922521374
+##[group]Run CREDS=$(aws sts assume-role --role-arn arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer --role-session-name boundary-proof --query Credentials --output json)
+[36;1mCREDS=$(aws sts assume-role --role-arn arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer --role-session-name boundary-proof --query Credentials --output json)[0m
+[36;1mexport AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) AWS_SESSION_TOKEN=$(echo $CREDS | jq -r .SessionToken)[0m
+[36;1maws sts get-caller-identity[0m
+[36;1mecho "--- Allowed by PowerUserAccess AND the boundary: list the bucket"[0m
+[36;1maws s3 ls s3://capstone-ci-artifacts-${ACCOUNT_ID}/builds/ | tail -3[0m
+[36;1mecho "--- Allowed by PowerUserAccess but DENIED by the permission boundary:"[0m
+[36;1mset +e[0m
+[36;1maws s3api delete-object --bucket capstone-ci-artifacts-${ACCOUNT_ID} --key builds/${GITHUB_SHA}.txt; R1=$?[0m
+[36;1maws s3api delete-bucket --bucket capstone-ci-artifacts-${ACCOUNT_ID}; R2=$?[0m
+[36;1mset -e[0m
+[36;1m[ $R1 -ne 0 ] && [ $R2 -ne 0 ] && echo "PASS: destructive S3 actions blocked by permission boundary"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  AWS_SESSION_TOKEN: ***
+##[endgroup]
+{
+    "UserId": "AROAUEORAZDCA4LTMGQQC:boundary-proof",
+    "Account": "284443068612",
+    "Arn": "arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof"
+}
+--- Allowed by PowerUserAccess AND the boundary: list the bucket
+2026-12-02 16:07:40         79 7871bfd52b622f07b29aeb019c583473a2b8ab64.txt
+--- Allowed by PowerUserAccess but DENIED by the permission boundary:
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::capstone-ci-artifacts-284443068612/builds/7871bfd52b622f07b29aeb019c583473a2b8ab64.txt" with an explicit deny in a permissions boundary: arn:aws:iam::284443068612:policy/CapstoneNoDestructiveS3Boundary
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteBucket operation: User: arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof is not authorized to perform: s3:DeleteBucket on resource: "arn:aws:s3:::capstone-ci-artifacts-284443068612" with an explicit deny in a permissions boundary: arn:aws:iam::284443068612:policy/CapstoneNoDestructiveS3Boundary
+PASS: destructive S3 actions blocked by permission boundary
+##[group]Run CREDS=$(aws sts assume-role --role-arn arn:aws:iam::${PROD_ACCOUNT_ID}:role/OrganizationAccountAccessRole --role-session-name scp-proof --query Credentials --output json)
+[36;1mCREDS=$(aws sts assume-role --role-arn arn:aws:iam::${PROD_ACCOUNT_ID}:role/OrganizationAccountAccessRole --role-session-name scp-proof --query Credentials --output json)[0m
+[36;1mexport AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) AWS_SESSION_TOKEN=$(echo $CREDS | jq -r .SessionToken)[0m
+[36;1maws sts get-caller-identity[0m
+[36;1mecho "--- Local IAM grants full admin:"[0m
+[36;1maws iam list-attached-role-policies --role-name OrganizationAccountAccessRole --output table[0m
+[36;1mset +e[0m
+[36;1mecho "--- ec2:TerminateInstances (should be denied by SCP):"[0m
+[36;1maws ec2 terminate-instances --instance-ids i-0123456789abcdef0 --dry-run; R1=$?[0m
+[36;1mecho "--- cloudtrail:StopLogging (should be denied by SCP):"[0m
+[36;1maws cloudtrail stop-logging --name arn:aws:cloudtrail:${AWS_REGION}:${ACCOUNT_ID}:trail/capstone-org-trail; R2=$?[0m
+[36;1mecho "--- Control: ec2:DescribeInstances is still allowed:"[0m
+[36;1maws ec2 describe-instances --query 'length(Reservations)'[0m
+[36;1mset -e[0m
+[36;1m[ $R1 -ne 0 ] && [ $R2 -ne 0 ] && echo "PASS: SCP explicit deny overrides AdministratorAccess"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: 284443068612
+  PROD_ACCOUNT_ID: 306451251625
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  AWS_SESSION_TOKEN: ***
+##[endgroup]
+{
+    "UserId": "AROAUOWPLAGU5KTIZNGQS:scp-proof",
+    "Account": "306451251625",
+    "Arn": "arn:aws:sts::306451251625:assumed-role/OrganizationAccountAccessRole/scp-proof"
+}
+--- Local IAM grants full admin:
+--------------------------------------------------------------------------
+|                        ListAttachedRolePolicies                        |
++------------------------------------------------------------------------+
+||                           AttachedPolicies                           ||
+|+----------------------------------------------+-----------------------+|
+||                   PolicyArn                  |      PolicyName       ||
+|+----------------------------------------------+-----------------------+|
+||  arn:aws:iam::aws:policy/AdministratorAccess |  AdministratorAccess  ||
+|+----------------------------------------------+-----------------------+|
+--- ec2:TerminateInstances (should be denied by SCP):
+
+aws: [ERROR]: An error occurred (OptInRequired) when calling the TerminateInstances operation: You are not subscribed to this service. Please go to http://aws.amazon.com to subscribe.
+--- cloudtrail:StopLogging (should be denied by SCP):
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the StopLogging operation: Access Denied: You do not have permission to operate on this resource
+--- Control: ec2:DescribeInstances is still allowed:
+
+aws: [ERROR]: An error occurred (OptInRequired) when calling the DescribeInstances operation: You are not subscribed to this service. Please go to http://aws.amazon.com to subscribe.
+PASS: SCP explicit deny overrides AdministratorAccess
+Post job cleanup.
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: aws-actions/configure-aws-credentials@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -97,6 +97,12 @@ jobs:
           aws ec2 terminate-instances --instance-ids i-0123456789abcdef0 --dry-run; R1=$?
           echo "--- cloudtrail:StopLogging (should be denied by SCP):"
           aws cloudtrail stop-logging --name arn:aws:cloudtrail:${AWS_REGION}:${ACCOUNT_ID}:trail/capstone-org-trail; R2=$?
+          echo "--- IAM policy simulator (evaluates SCPs): identity policy allows, Organizations denies"
+          aws iam simulate-principal-policy \
+            --policy-source-arn arn:aws:iam::${PROD_ACCOUNT_ID}:role/OrganizationAccountAccessRole \
+            --action-names ec2:TerminateInstances cloudtrail:StopLogging ec2:DescribeInstances \
+            --query 'EvaluationResults[].{Action:EvalActionName,Decision:EvalDecision,AllowedByOrganizations:OrganizationsDecisionDetail.AllowedByOrganizations}' \
+            --output table
           echo "--- Control: ec2:DescribeInstances is still allowed:"
           aws ec2 describe-instances --query 'length(Reservations)'
           set -e
