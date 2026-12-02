@@ -311,8 +311,13 @@ cmd_edge() {
   aws logs put-retention-policy --log-group-name aws-waf-logs-capstone --retention-in-days 7
   aws wafv2 put-logging-configuration --logging-configuration \
     "ResourceArn=${WAF_ARN},LogDestinationConfigs=arn:aws:logs:${REGION}:${ACCOUNT_ID}:log-group:aws-waf-logs-capstone" >/dev/null
-  sleep 5
-  aws wafv2 associate-web-acl --web-acl-arn "$WAF_ARN" --resource-arn "$ALB_ARN" 2>/dev/null || true
+  # A new web ACL can take a few seconds before it is associable - retry until the ALB reports it.
+  for i in $(seq 1 12); do
+    aws wafv2 associate-web-acl --web-acl-arn "$WAF_ARN" --resource-arn "$ALB_ARN" 2>/dev/null
+    [ "$(aws wafv2 get-web-acl-for-resource --resource-arn "$ALB_ARN" --query WebACL.Name --output text)" = "capstone-web-acl" ] && break
+    sleep 5
+  done
+  aws wafv2 get-web-acl-for-resource --resource-arn "$ALB_ARN" --query 'WebACL.{WebACL:Name,Rules:Rules[].Name}' --output table
   echo "ALB_DNS=$ALB_DNS"
   echo "WAF_ARN=$WAF_ARN"
 }
