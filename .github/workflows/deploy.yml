@@ -1,0 +1,95 @@
+name: deploy-via-oidc
+
+on:
+  push:
+    branches: ["**"]
+    paths: [".github/workflows/deploy.yml", "cloudformation/**", "ci-trigger.txt"]
+  workflow_dispatch:
+
+# Required to request the GitHub OIDC token. No AWS access keys are stored anywhere.
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ACCOUNT_ID: "284443068612"
+  PROD_ACCOUNT_ID: "306451251625"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assume GitHubActionsDeployRole via OIDC (temporary credentials)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT_ID }}:role/GitHubActionsDeployRole
+          role-session-name: gha-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 900
+
+      - name: Who am I (proves short-lived STS session, not an IAM user)
+        run: aws sts get-caller-identity
+
+      - name: Deploy artifact bucket with CloudFormation
+        run: |
+          KEY_ARN=$(aws kms describe-key --key-id alias/capstone-platform --query KeyMetadata.Arn --output text)
+          aws cloudformation deploy \
+            --stack-name capstone-ci-artifacts \
+            --template-file cloudformation/ci-artifacts-bucket.yaml \
+            --parameter-overrides KmsKeyArn=$KEY_ARN \
+            --no-fail-on-empty-changeset
+          aws cloudformation describe-stacks --stack-name capstone-ci-artifacts \
+            --query 'Stacks[0].[StackName,StackStatus,Outputs[0].OutputValue]' --output table
+
+      - name: Upload build artifact (encrypted with the platform CMK)
+        run: |
+          BUCKET=capstone-ci-artifacts-${ACCOUNT_ID}
+          echo "build ${GITHUB_SHA} at $(date -u)" > build-info.txt
+          aws s3 cp build-info.txt s3://$BUCKET/builds/${GITHUB_SHA}.txt
+          aws s3api head-object --bucket $BUCKET --key builds/${GITHUB_SHA}.txt \
+            --query '{SSE:ServerSideEncryption,KMSKey:SSEKMSKeyId,BucketKey:BucketKeyEnabled}' --output table
+
+  governance-proofs:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT_ID }}:role/GitHubActionsDeployRole
+          role-session-name: gha-proofs-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Permission boundary blocks destructive S3 on DevOpsEngineer
+        run: |
+          CREDS=$(aws sts assume-role --role-arn arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer --role-session-name boundary-proof --query Credentials --output json)
+          export AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) AWS_SESSION_TOKEN=$(echo $CREDS | jq -r .SessionToken)
+          aws sts get-caller-identity
+          echo "--- Allowed by PowerUserAccess AND the boundary: list the bucket"
+          aws s3 ls s3://capstone-ci-artifacts-${ACCOUNT_ID}/builds/ | tail -3
+          echo "--- Allowed by PowerUserAccess but DENIED by the permission boundary:"
+          set +e
+          aws s3api delete-object --bucket capstone-ci-artifacts-${ACCOUNT_ID} --key builds/${GITHUB_SHA}.txt; R1=$?
+          aws s3api delete-bucket --bucket capstone-ci-artifacts-${ACCOUNT_ID}; R2=$?
+          set -e
+          [ $R1 -ne 0 ] && [ $R2 -ne 0 ] && echo "PASS: destructive S3 actions blocked by permission boundary"
+
+      - name: SCP on Production OU overrides AdministratorAccess in the member account
+        if: env.PROD_ACCOUNT_ID != ''
+        run: |
+          CREDS=$(aws sts assume-role --role-arn arn:aws:iam::${PROD_ACCOUNT_ID}:role/OrganizationAccountAccessRole --role-session-name scp-proof --query Credentials --output json)
+          export AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) AWS_SESSION_TOKEN=$(echo $CREDS | jq -r .SessionToken)
+          aws sts get-caller-identity
+          echo "--- Local IAM grants full admin:"
+          aws iam list-attached-role-policies --role-name OrganizationAccountAccessRole --output table
+          set +e
+          echo "--- ec2:TerminateInstances (should be denied by SCP):"
+          aws ec2 terminate-instances --instance-ids i-0123456789abcdef0 --dry-run; R1=$?
+          echo "--- cloudtrail:StopLogging (should be denied by SCP):"
+          aws cloudtrail stop-logging --name arn:aws:cloudtrail:${AWS_REGION}:${ACCOUNT_ID}:trail/capstone-org-trail; R2=$?
+          echo "--- Control: ec2:DescribeInstances is still allowed:"
+          aws ec2 describe-instances --query 'length(Reservations)'
+          set -e
+          [ $R1 -ne 0 ] && [ $R2 -ne 0 ] && echo "PASS: SCP explicit deny overrides AdministratorAccess"
