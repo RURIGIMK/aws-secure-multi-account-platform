@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DeployCiStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackEvents", "cloudformation:CreateChangeSet", "cloudformation:DescribeChangeSet",
+        "cloudformation:ExecuteChangeSet", "cloudformation:DeleteChangeSet", "cloudformation:GetTemplateSummary"
+      ],
+      "Resource": "arn:aws:cloudformation:${REGION}:${ACCOUNT_ID}:stack/capstone-ci-*/*"
+    },
+    {
+      "Sid": "ManageCiBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket", "s3:PutBucketTagging", "s3:PutBucketVersioning", "s3:PutEncryptionConfiguration",
+        "s3:PutBucketPublicAccessBlock", "s3:PutBucketOwnershipControls", "s3:GetBucket*", "s3:GetEncryptionConfiguration",
+        "s3:ListBucket", "s3:PutObject", "s3:GetObject"
+      ],
+      "Resource": ["arn:aws:s3:::capstone-ci-artifacts-*", "arn:aws:s3:::capstone-ci-artifacts-*/*"]
+    },
+    {
+      "Sid": "UsePlatformKey",
+      "Effect": "Allow",
+      "Action": ["kms:GenerateDataKey", "kms:Decrypt", "kms:DescribeKey"],
+      "Resource": "arn:aws:kms:${REGION}:${ACCOUNT_ID}:key/*",
+      "Condition": {"ForAnyValue:StringEquals": {"kms:ResourceAliases": "alias/capstone-platform"}}
+    },
+    {
+      "Sid": "GovernanceProofs",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": [
+        "arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer",
+        "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+      ]
+    }
+  ]
+}

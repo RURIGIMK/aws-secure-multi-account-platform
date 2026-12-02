@@ -1,0 +1,56 @@
+{
+  "Comment": "GuardDuty HIGH finding -> validate + archive -> isolate EC2 -> notify security team",
+  "StartAt": "ValidateFinding",
+  "States": {
+    "ValidateFinding": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:capstone-ir-validate", "Payload.$": "$"},
+      "ResultSelector": {"summary.$": "$.Payload"},
+      "ResultPath": "$.validation",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure"}],
+      "Next": "IsActionable"
+    },
+    "IsActionable": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.validation.summary.valid", "BooleanEquals": true, "Next": "IsolateInstance"}],
+      "Default": "FindingIgnored"
+    },
+    "IsolateInstance": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:capstone-ir-isolate", "Payload.$": "$.validation.summary"},
+      "ResultSelector": {"result.$": "$.Payload"},
+      "ResultPath": "$.isolation",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure"}],
+      "Next": "NotifySecurityTeam"
+    },
+    "NotifySecurityTeam": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:${REGION}:${ACCOUNT_ID}:capstone-alerts",
+        "Subject": "[SECURITY] GuardDuty HIGH finding - EC2 instance isolated",
+        "Message.$": "States.Format('GuardDuty finding {} (severity {}) - {}. Instance {} was moved to quarantine SG {}. Finding archived at {}. Mode: {}', $.validation.summary.type, $.validation.summary.severity, $.validation.summary.title, $.isolation.result.instanceId, $.isolation.result.quarantineSecurityGroup, $.validation.summary.s3Uri, $.isolation.result.mode)"
+      },
+      "ResultPath": null,
+      "Next": "Contained"
+    },
+    "Contained": {"Type": "Succeed"},
+    "FindingIgnored": {"Type": "Succeed", "Comment": "Not actionable (wrong source, low severity or no EC2 target)"},
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:${REGION}:${ACCOUNT_ID}:capstone-alerts",
+        "Subject": "[SECURITY] Incident-response workflow FAILED - manual action required",
+        "Message.$": "States.JsonToString($)"
+      },
+      "ResultPath": null,
+      "Next": "ResponseFailed"
+    },
+    "ResponseFailed": {"Type": "Fail", "Error": "IncidentResponseFailed", "Cause": "See SNS alert and execution history"}
+  }
+}

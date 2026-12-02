@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Capstone - artifact bucket deployed by GitHub Actions via OIDC (no static keys). SSE-KMS with the platform CMK.
+Parameters:
+  KmsKeyArn:
+    Type: String
+    Description: ARN of alias/capstone-platform customer managed key
+Resources:
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub capstone-ci-artifacts-${AWS::AccountId}
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !Ref KmsKeyArn
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: deployed-by
+          Value: github-actions-oidc
+        - Key: project
+          Value: capstone-week9
+Outputs:
+  BucketName:
+    Value: !Ref ArtifactBucket
