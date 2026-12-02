@@ -11,13 +11,4 @@ if [ "${1:-}" = "setup" ]; then
   aws sns subscribe --topic-arn "$T" --protocol sqs --notification-endpoint "$Q" --query SubscriptionArn --output text
   exit 0
 fi
-U="$(aws sqs get-queue-url --queue-name capstone-sns-proof --query QueueUrl --output text)"
-echo "==> Messages delivered by SNS topic capstone-alerts"
-for i in 1 2 3; do
-  aws sqs receive-message --queue-url "$U" --max-number-of-messages 10 --wait-time-seconds 3 --query 'Messages[].Body' --output text | tr '\t' '\n' | \
-  python3 -c 'import sys,json
-for l in sys.stdin:
-    l=l.strip()
-    if not l.startswith("{"): continue
-    m=json.loads(l); print("-"*100); print("Subject:", m.get("Subject")); print("Time:   ", m["Timestamp"]); print("Message:", m["Message"][:400])'
-done
+python3 "$(dirname "$0")/sns_proof_read.py"
