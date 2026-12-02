@@ -250,7 +250,7 @@ cmd_edge() {
   log "Edge protection: EC2 web app behind ALB, HTTPS (ACM), WAF"
   KEY_ARN="$(key_arn)"
   VPC_ID="$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)"
-  SUBNETS="$(aws ec2 describe-subnets --filters Name=vpc-id,Values="$VPC_ID" Name=default-for-az,Values=true --query 'Subnets[0:2].SubnetId' --output text)"
+  SUBNETS="$(aws ec2 describe-subnets --filters Name=vpc-id,Values="$VPC_ID" Name=default-for-az,Values=true Name=availability-zone,Values=${REGION}a,${REGION}b --query 'Subnets[0:2].SubnetId' --output text)"
   sg() { local id; id="$(aws ec2 describe-security-groups --filters Name=group-name,Values="$1" Name=vpc-id,Values="$VPC_ID" --query 'SecurityGroups[0].GroupId' --output text)"
          [ "$id" = "None" ] && id="$(aws ec2 create-security-group --group-name "$1" --description "$2" --vpc-id "$VPC_ID" --query GroupId --output text)"; echo "$id"; }
   ALB_SG="$(sg capstone-alb-sg 'Capstone ALB - HTTP/HTTPS from internet')"
