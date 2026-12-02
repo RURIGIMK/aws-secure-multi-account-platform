@@ -1,10 +1,10 @@
-﻿2026-12-02T16:07:46.6380613Z Current runner version: '2.338.2'
+﻿2026-12-02T16:14:29.5609716Z Current runner version: '2.338.2'
 ##[group]Runner Image Provisioner
 Hosted Compute Agent
 Version: 20261111.635
 Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
 Build Date: 2026-11-11T01:49:01Z
-Worker ID: {4d645498-1753-4bb6-ae9d-d0b8f933262d}
+Worker ID: {0157bc78-2dbc-48c2-afea-c6540502696a}
 Region: centralus
 Cloud: Azure
 ##[endgroup]
@@ -15,9 +15,9 @@ LTS
 ##[endgroup]
 ##[group]Runner Image
 Image: ubuntu-26.04
-Version: 20261129.15.1
-Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
-Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Version: 20261122.9.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
 ##[endgroup]
 ##[group]GITHUB_TOKEN Permissions
 Contents: read
@@ -33,7 +33,7 @@ Complete job name: governance-proofs
 ##[group]Run aws-actions/configure-aws-credentials@v4
 with:
   role-to-assume: arn:aws:iam::284443068612:role/GitHubActionsDeployRole
-  role-session-name: gha-proofs-46922521374
+  role-session-name: gha-proofs-46923618522
   aws-region: us-east-1
   audience: sts.amazonaws.com
   output-env-credentials: true
@@ -43,7 +43,7 @@ env:
   PROD_ACCOUNT_ID: 306451251625
 ##[endgroup]
 Assuming role with OIDC
-Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-proofs-46922521374
+Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-proofs-46923618522
 ##[group]Run CREDS=$(aws sts assume-role --role-arn arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer --role-session-name boundary-proof --query Credentials --output json)
 [36;1mCREDS=$(aws sts assume-role --role-arn arn:aws:iam::${ACCOUNT_ID}:role/DevOpsEngineer --role-session-name boundary-proof --query Credentials --output json)[0m
 [36;1mexport AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) AWS_SESSION_TOKEN=$(echo $CREDS | jq -r .SessionToken)[0m
@@ -72,10 +72,11 @@ env:
     "Arn": "arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof"
 }
 --- Allowed by PowerUserAccess AND the boundary: list the bucket
+2026-12-02 16:14:22         79 0f6710046a16b4dda76149f921b515d538ebc588.txt
 2026-12-02 16:07:40         79 7871bfd52b622f07b29aeb019c583473a2b8ab64.txt
 --- Allowed by PowerUserAccess but DENIED by the permission boundary:
 
-aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::capstone-ci-artifacts-284443068612/builds/7871bfd52b622f07b29aeb019c583473a2b8ab64.txt" with an explicit deny in a permissions boundary: arn:aws:iam::284443068612:policy/CapstoneNoDestructiveS3Boundary
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::capstone-ci-artifacts-284443068612/builds/0f6710046a16b4dda76149f921b515d538ebc588.txt" with an explicit deny in a permissions boundary: arn:aws:iam::284443068612:policy/CapstoneNoDestructiveS3Boundary
 
 aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteBucket operation: User: arn:aws:sts::284443068612:assumed-role/DevOpsEngineer/boundary-proof is not authorized to perform: s3:DeleteBucket on resource: "arn:aws:s3:::capstone-ci-artifacts-284443068612" with an explicit deny in a permissions boundary: arn:aws:iam::284443068612:policy/CapstoneNoDestructiveS3Boundary
 PASS: destructive S3 actions blocked by permission boundary
@@ -90,6 +91,12 @@ PASS: destructive S3 actions blocked by permission boundary
 [36;1maws ec2 terminate-instances --instance-ids i-0123456789abcdef0 --dry-run; R1=$?[0m
 [36;1mecho "--- cloudtrail:StopLogging (should be denied by SCP):"[0m
 [36;1maws cloudtrail stop-logging --name arn:aws:cloudtrail:${AWS_REGION}:${ACCOUNT_ID}:trail/capstone-org-trail; R2=$?[0m
+[36;1mecho "--- IAM policy simulator (evaluates SCPs): identity policy allows, Organizations denies"[0m
+[36;1maws iam simulate-principal-policy \[0m
+[36;1m  --policy-source-arn arn:aws:iam::${PROD_ACCOUNT_ID}:role/OrganizationAccountAccessRole \[0m
+[36;1m  --action-names ec2:TerminateInstances cloudtrail:StopLogging ec2:DescribeInstances \[0m
+[36;1m  --query 'EvaluationResults[].{Action:EvalActionName,Decision:EvalDecision,AllowedByOrganizations:OrganizationsDecisionDetail.AllowedByOrganizations}' \[0m
+[36;1m  --output table[0m
 [36;1mecho "--- Control: ec2:DescribeInstances is still allowed:"[0m
 [36;1maws ec2 describe-instances --query 'length(Reservations)'[0m
 [36;1mset -e[0m
@@ -125,6 +132,16 @@ aws: [ERROR]: An error occurred (OptInRequired) when calling the TerminateInstan
 --- cloudtrail:StopLogging (should be denied by SCP):
 
 aws: [ERROR]: An error occurred (AccessDeniedException) when calling the StopLogging operation: Access Denied: You do not have permission to operate on this resource
+--- IAM policy simulator (evaluates SCPs): identity policy allows, Organizations denies
+----------------------------------------------------------------------
+|                       SimulatePrincipalPolicy                      |
++-------------------------+--------------------------+---------------+
+|         Action          | AllowedByOrganizations   |   Decision    |
++-------------------------+--------------------------+---------------+
+|  ec2:TerminateInstances |  False                   |  explicitDeny |
+|  cloudtrail:StopLogging |  False                   |  explicitDeny |
+|  ec2:DescribeInstances  |  True                    |  allowed      |
++-------------------------+--------------------------+---------------+
 --- Control: ec2:DescribeInstances is still allowed:
 
 aws: [ERROR]: An error occurred (OptInRequired) when calling the DescribeInstances operation: You are not subscribed to this service. Please go to http://aws.amazon.com to subscribe.

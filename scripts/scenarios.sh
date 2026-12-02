@@ -37,14 +37,7 @@ s4() {
       --time-window StartTime=$((NOW-3000)),EndTime=$NOW --max-items 100 \
       --query "{Rule:'$RULE',Sampled:length(SampledRequests[?Action=='BLOCK']),Example:SampledRequests[?Action=='BLOCK']|[0].Request.URI}" --output table
   done
-  aws logs filter-log-events --log-group-name aws-waf-logs-capstone --filter-pattern '{ $.action = "BLOCK" }' \
-    --start-time $(( (NOW-3000) * 1000 )) --max-items 4 --query 'events[].message' --output text | tr '\t' '\n' | \
-    python3 -c 'import sys,json
-for l in sys.stdin:
-    l=l.strip()
-    if not l.startswith("{"): continue
-    e=json.loads(l); r=e["httpRequest"]
-    print(f"  WAF LOG  action={e[\"action\"]}  rule={e[\"terminatingRuleId\"]}  ip={r[\"clientIp\"]}  uri={r[\"uri\"]}?{r.get(\"args\",\"\")[:60]}")'
+  python3 "$(dirname "$0")/waf_logs.py"
 }
 
 s1() {

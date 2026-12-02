@@ -1,11 +1,11 @@
-﻿2026-12-02T16:06:54.2916516Z Current runner version: '2.338.2'
+﻿2026-12-02T16:14:09.3706446Z Current runner version: '2.338.2'
 ##[group]Runner Image Provisioner
 Hosted Compute Agent
 Version: 20261111.635
 Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
 Build Date: 2026-11-11T01:49:01Z
-Worker ID: {e0f2dbb5-745b-4ffc-8aee-f099dca1f2a0}
-Region: northcentralus
+Worker ID: {e3306b1a-2598-47ec-a57e-92aa4bc92c26}
+Region: westus2
 Cloud: Azure
 ##[endgroup]
 ##[group]Operating System
@@ -59,7 +59,7 @@ Working directory is '/home/runner/work/aws-secure-multi-account-platform/aws-se
 [command]/usr/bin/git version
 git version 2.56.1
 ##[endgroup]
-Temporarily overriding HOME='/home/runner/work/_temp/d4b60f71-359b-4dbf-8aba-8a683e829941' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/e22c6154-adba-4210-b522-6df27abad03b' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform
 Deleting the contents of '/home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform'
@@ -94,9 +94,9 @@ Initialized empty Git repository in /home/runner/work/aws-secure-multi-account-p
 [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
 ##[endgroup]
 ##[group]Fetching the repository
-[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7871bfd52b622f07b29aeb019c583473a2b8ab64:refs/remotes/origin/main
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0f6710046a16b4dda76149f921b515d538ebc588:refs/remotes/origin/main
 From https://github.com/RURIGIMK/aws-secure-multi-account-platform
- * [new ref]         7871bfd52b622f07b29aeb019c583473a2b8ab64 -> origin/main
+ * [new ref]         0f6710046a16b4dda76149f921b515d538ebc588 -> origin/main
 ##[endgroup]
 ##[group]Determining the checkout info
 ##[endgroup]
@@ -108,7 +108,7 @@ Switched to a new branch 'main'
 branch 'main' set up to track 'origin/main'.
 ##[endgroup]
 [command]/usr/bin/git log -1 --format=%H
-7871bfd52b622f07b29aeb019c583473a2b8ab64
+0f6710046a16b4dda76149f921b515d538ebc588
 ##[group]Run actions/github-script@v7
 with:
   script: const t = await core.getIDToken('sts.amazonaws.com');
@@ -132,7 +132,7 @@ repository=RURIGIMK/aws-secure-multi-account-platform ref=refs/heads/main
 ##[group]Run aws-actions/configure-aws-credentials@v4
 with:
   role-to-assume: arn:aws:iam::284443068612:role/GitHubActionsDeployRole
-  role-session-name: gha-46922521374
+  role-session-name: gha-46923618522
   aws-region: us-east-1
   role-duration-seconds: 900
   audience: sts.amazonaws.com
@@ -143,7 +143,7 @@ env:
   PROD_ACCOUNT_ID: 306451251625
 ##[endgroup]
 Assuming role with OIDC
-Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-46922521374
+Authenticated as assumedRoleId AROAUEORAZDCHJETH3ZH2:gha-46923618522
 ##[group]Run aws sts get-caller-identity
 [36;1maws sts get-caller-identity[0m
 shell: /usr/bin/bash -e {0}
@@ -157,9 +157,9 @@ env:
   AWS_SESSION_TOKEN: ***
 ##[endgroup]
 {
-    "UserId": "AROAUEORAZDCHJETH3ZH2:gha-46922521374",
+    "UserId": "AROAUEORAZDCHJETH3ZH2:gha-46923618522",
     "Account": "284443068612",
-    "Arn": "arn:aws:sts::284443068612:assumed-role/GitHubActionsDeployRole/gha-46922521374"
+    "Arn": "arn:aws:sts::284443068612:assumed-role/GitHubActionsDeployRole/gha-46923618522"
 }
 ##[group]Run KEY_ARN=$(aws kms describe-key --key-id alias/capstone-platform --query KeyMetadata.Arn --output text)
 [36;1mKEY_ARN=$(aws kms describe-key --key-id alias/capstone-platform --query KeyMetadata.Arn --output text)[0m
@@ -182,8 +182,8 @@ env:
 ##[endgroup]
 
 Waiting for changeset to be created..
-Waiting for stack create/update to complete
-Successfully created/updated stack - capstone-ci-artifacts
+
+No changes to deploy. Stack capstone-ci-artifacts is up to date
 ----------------------------------------
 |            DescribeStacks            |
 +--------------------------------------+
@@ -207,8 +207,8 @@ env:
   AWS_SECRET_ACCESS_KEY: ***
   AWS_SESSION_TOKEN: ***
 ##[endgroup]
-Completed 79 Bytes/79 Bytes (396 Bytes/s) with 1 file(s) remaining
-upload: ./build-info.txt to s3://capstone-ci-artifacts-284443068612/builds/7871bfd52b622f07b29aeb019c583473a2b8ab64.txt
+Completed 79 Bytes/79 Bytes (177 Bytes/s) with 1 file(s) remaining
+upload: ./build-info.txt to s3://capstone-ci-artifacts-284443068612/builds/0f6710046a16b4dda76149f921b515d538ebc588.txt
 ----------------------------------------------------------------------------------------------
 |                                         HeadObject                                         |
 +-----------+--------------------------------------------------------------------------------+
@@ -220,7 +220,7 @@ Post job cleanup.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/ae248f41-4964-4d0d-9900-c51c8d3c5b1c' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/e75072a3-a1d7-493a-beb2-42bcc03d26d6' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/aws-secure-multi-account-platform/aws-secure-multi-account-platform
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
