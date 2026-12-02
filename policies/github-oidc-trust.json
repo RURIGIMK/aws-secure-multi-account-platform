@@ -9,7 +9,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:RURIGIMK/aws-secure-multi-account-platform:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:RURIGIMK@122110352/aws-secure-multi-account-platform@1480930648:ref:refs/heads/main"
         }
       }
     }
