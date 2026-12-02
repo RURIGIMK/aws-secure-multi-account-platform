@@ -22,6 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Show OIDC claims used by the trust policy (sub/aud only, token itself is never printed)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const t = await core.getIDToken('sts.amazonaws.com');
+            const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
+            core.info(`sub=${c.sub}`); core.info(`aud=${c.aud}`); core.info(`repository=${c.repository} ref=${c.ref}`);
+
       - name: Assume GitHubActionsDeployRole via OIDC (temporary credentials)
         uses: aws-actions/configure-aws-credentials@v4
         with:
