@@ -56,7 +56,12 @@ git commit --allow-empty -m deploy && git push        # runs the OIDC workflow (
 - Config `s3-default-encryption-kms` → NON_COMPLIANT.
 - Automatic remediation ran SSM `AWS-EnableS3BucketEncryption` (state **SUCCEEDED**).
 - The bucket now defaults to `aws:kms`.
-- The finding reached Security Hub through the Config integration and resolves when Config re-evaluates.
+- The finding reached Security Hub through the Config integration: `s3-default-encryption-kms` **FAILED**, `s3-bucket-server-side-encryption-enabled` **PASSED** ([`14`](docs/screenshots/14-config-dashboard-and-securityhub-config-findings.jpg)).
+
+**Being upfront about the "clear" half.**
+- The fix is verified directly: `get-bucket-encryption` returns `aws:kms`, and the remediation execution state is `SUCCEEDED`.
+- But in the ~12 minutes before teardown, AWS Config hadn't recorded a new configuration item for the bucket. `get-resource-config-history` still showed only the original `ResourceDiscovered` item with `AES256`. So the rule (and the Security Hub finding) hadn't flipped to COMPLIANT / PASSED yet.
+- S3 bucket changes reach Config asynchronously, and the lag can be long. In production you'd see the finding clear once Config records the change, or at the next 24-hour periodic evaluation.
 
 **Note:**
 - `s3-bucket-server-side-encryption-enabled` stays **COMPLIANT** the whole time.
